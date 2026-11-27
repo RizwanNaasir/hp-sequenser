@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SequencerLighting.App/SequencerLighting.App.csproj" />
+    <Project Path="src/SequencerLighting.Core/SequencerLighting.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SequencerLighting.Core.Tests/SequencerLighting.Core.Tests.csproj" />
+  </Folder>
+</Solution>
