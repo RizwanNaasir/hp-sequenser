@@ -52,15 +52,78 @@ internal sealed class ColorSwatch : Control
         e.Graphics.DrawPath(pen, path);
     }
 
+    /// <summary>
+    /// Raised while the picker is open, for every colour the user moves through, and once more with
+    /// the original colour if they cancel. <see cref="ColorChanged"/> is raised only on OK.
+    /// </summary>
+    public event EventHandler<Rgb>? ColorPreview;
+
+    /// <summary>Custom colours in the picker, shared by all swatches for this run of the app.</summary>
+    private static int[] _customColors = [];
+
     protected override void OnClick(EventArgs e)
     {
         base.OnClick(e);
-        using var dialog = new ColorDialog { Color = _color.ToColor(), FullOpen = true, AnyColor = true };
-        if (dialog.ShowDialog(FindForm()) == DialogResult.OK)
+        var original = _color;
+        using var dialog = new LiveColorDialog { Color = original.ToColor(), FullOpen = true, AnyColor = true, CustomColors = _customColors };
+        dialog.ColorMoved += (_, rgb) =>
+        {
+            _color = rgb;
+            Invalidate();
+            ColorPreview?.Invoke(this, rgb);
+        };
+
+        var result = dialog.ShowDialog(FindForm());
+        _customColors = dialog.CustomColors;
+        _color = original;
+        Invalidate();
+        if (result == DialogResult.OK)
         {
             Value = dialog.Color.ToRgb();
         }
+        else
+        {
+            ColorPreview?.Invoke(this, original);
+        }
     }
+}
+
+/// <summary>
+/// The standard Windows colour dialog, reporting the colour live while you drag. The dialog keeps its
+/// Red/Green/Blue boxes in sync with the spectrum, slider and swatches, so we watch those boxes.
+/// </summary>
+internal sealed class LiveColorDialog : ColorDialog
+{
+    private const int WmCommand = 0x0111;
+    private const int EnChange = 0x0300;
+    private const int IdRed = 706;
+    private const int IdGreen = 707;
+    private const int IdBlue = 708;
+
+    private Rgb? _last;
+
+    public event EventHandler<Rgb>? ColorMoved;
+
+    protected override nint HookProc(nint hWnd, int msg, nint wparam, nint lparam)
+    {
+        if (msg == WmCommand && ((int)wparam >> 16) == EnChange && ((int)wparam & 0xFFFF) is IdRed or IdGreen or IdBlue)
+        {
+            var rgb = new Rgb(Read(hWnd, IdRed), Read(hWnd, IdGreen), Read(hWnd, IdBlue));
+            if (rgb != _last)
+            {
+                _last = rgb;
+                ColorMoved?.Invoke(this, rgb);
+            }
+        }
+
+        return base.HookProc(hWnd, msg, wparam, lparam);
+    }
+
+    private static byte Read(nint dialog, int id) =>
+        (byte)Math.Clamp(GetDlgItemInt(dialog, id, out _, false), 0, 255);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetDlgItemInt(nint dialog, int id, out bool translated, bool signed);
 }
 
 /// <summary>A row of mutually exclusive flat buttons.</summary>

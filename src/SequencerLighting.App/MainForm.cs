@@ -76,6 +76,7 @@ internal sealed class MainForm : Form
         {
             _customRow.Controls.Add(swatch);
             swatch.ColorChanged += (_, _) => Commit();
+            swatch.ColorPreview += (_, _) => PreviewLive();
         }
 
         _sizeRow = Row("Size", _size);
@@ -224,6 +225,7 @@ internal sealed class MainForm : Form
         _size.ValueChanged += (_, _) => Commit();
         _direction.ValueChanged += (_, _) => Commit();
         _fill.ColorChanged += (_, _) => Commit();
+        _fill.ColorPreview += (_, _) => PreviewLive();
         _brush.ColorChanged += (_, _) => _keyboard.Brush = _brush.Value;
         _keyboard.KeyPainted += (_, key) =>
         {
@@ -293,6 +295,17 @@ internal sealed class MainForm : Form
     }
 
     private void Commit() => Commit(Snapshot());
+
+    /// <summary>
+    /// While a colour picker is open its swatch holds the colour under the cursor, so the snapshot
+    /// is exactly what the user is looking at. Sent to the keyboard, not saved.
+    /// </summary>
+    private void PreviewLive()
+    {
+        var p = Snapshot();
+        _service.Preview(p);
+        Refresh(p);
+    }
 
     private void Commit(LightingProfile p)
     {

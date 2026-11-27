@@ -57,6 +57,9 @@ internal sealed class LightingService : IDisposable
 
     public void Reapply() => Queue(Profile);
 
+    /// <summary>Shows a profile on the keyboard without saving it (live colour picking).</summary>
+    public void Preview(LightingProfile profile) => Queue(profile);
+
     /// <summary>Saves new key bindings. They take effect on the next key press; lighting is not re-sent.</summary>
     public void SaveBindings(Dictionary<SpecialKey, KeyAction> bindings)
     {
