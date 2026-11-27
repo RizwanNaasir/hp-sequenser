@@ -96,6 +96,39 @@ public sealed class SequencerDevice : IDisposable
         }
     }
 
+    /// <summary>Sends a state query and returns the 64-byte reply, or null if the keyboard didn't answer.</summary>
+    /// <exception cref="IOException">The keyboard was unplugged or the write failed.</exception>
+    public byte[]? Query(byte index)
+    {
+        var packet = Packets.Query(index);
+        var report = Packets.ToReport(packet);
+        if (report.Length < OutputReportLength)
+        {
+            Array.Resize(ref report, OutputReportLength);
+        }
+
+        lock (_gate)
+        {
+            _stream.WriteAsync(report).AsTask().GetAwaiter().GetResult();
+            using var timeout = new CancellationTokenSource(ReplyTimeout);
+            try
+            {
+                while (true)
+                {
+                    _stream.ReadAsync(_input, timeout.Token).AsTask().GetAwaiter().GetResult();
+                    if (_input[1] == packet[0] && _input[2] == index)
+                    {
+                        return _input[1..(Packets.PacketSize + 1)];
+                    }
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                return null;
+            }
+        }
+    }
+
     public void Dispose()
     {
         _stream.Dispose();

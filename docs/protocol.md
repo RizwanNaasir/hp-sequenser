@@ -75,6 +75,23 @@ Color Cycle and Wave. Volcano, Jungle, Ocean and 1-4 custom colours are accepted
 
 Reading state: command `0x80`, index 1; the reply's byte 11 is the current effect id.
 
+## Special keys (P1-P5 and the OMEN key)
+
+These keys don't send normal keystrokes and have no macros stored on the keyboard. Each one sends
+**F24** (VK `0x87`, scan `0x76`) and latches an event code in the keyboard:
+
+| Key | Event code |
+|---|---|
+| P1-P5 | 16-20 |
+| OMEN key (Home position) | 32 |
+
+- Read the code: command `0x80`, index 4; the reply's byte 4 is the code.
+- Clear it: command `0x01`, index 4, length 1, data `FF` (acknowledged with `EC AC`).
+
+OMEN Gaming Hub's background task (`WoodstockHelper.KeyUpEventHandler`) hooks F24, reads the code,
+runs the macro bound to P1-P5, and for code 32 opens itself (`omencommandcenter:`). Verified on the
+keyboard 2026-11-27: all six keys send F24 and report the codes above.
+
 ## Key layout
 
 144 LED slots. Slot → key mapping and key positions come from the Hub's global layout table

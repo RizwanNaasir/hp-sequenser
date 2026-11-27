@@ -42,8 +42,9 @@ internal sealed class KeyboardView : Control
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
         var (scale, ox, oy) = Transform();
 
-        using var labelFont = new Font("Segoe UI", Math.Max(6f, 7.5f * scale));
-        using var smallLabelFont = new Font("Segoe UI", Math.Max(5f, 5.5f * scale));
+        // Fonts in pixels relative to the key size: scale already includes the monitor DPI.
+        using var labelFont = new Font("Segoe UI", Math.Max(7f, 10f * scale), GraphicsUnit.Pixel);
+        using var smallLabelFont = new Font("Segoe UI", Math.Max(6f, 7.5f * scale), GraphicsUnit.Pixel);
         foreach (var key in SequencerLayout.Keys)
         {
             var rect = new RectangleF(ox + (key.X * scale), oy + (key.Y * scale), (key.Width * scale) - 2, (key.Height * scale) - 2);

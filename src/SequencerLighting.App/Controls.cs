@@ -9,7 +9,7 @@ internal sealed class ColorSwatch : Control
 
     public ColorSwatch()
     {
-        Size = new Size(34, 34);
+        Size = Dpi.Px(34, 34);
         Cursor = Cursors.Hand;
         DoubleBuffered = true;
     }
@@ -74,7 +74,7 @@ internal sealed class Segmented<T> : FlowLayoutPanel
     {
         AutoSize = true;
         WrapContents = false;
-        Margin = new Padding(0, 0, 0, 6);
+        Margin = Dpi.Px(0, 0, 0, 6);
         _value = initial;
         foreach (var (value, text) in items)
         {
@@ -85,8 +85,8 @@ internal sealed class Segmented<T> : FlowLayoutPanel
                 FlatStyle = FlatStyle.Flat,
                 Font = UiTheme.Body,
                 ForeColor = UiTheme.Text,
-                Margin = new Padding(0, 0, 4, 0),
-                Padding = new Padding(4, 1, 4, 1),
+                Margin = Dpi.Px(0, 0, 4, 0),
+                Padding = Dpi.Px(6, 2, 6, 2),
                 Cursor = Cursors.Hand,
             };
             b.FlatAppearance.BorderColor = UiTheme.Border;

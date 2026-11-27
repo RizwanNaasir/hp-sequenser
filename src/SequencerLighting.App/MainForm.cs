@@ -4,7 +4,7 @@ using SequencerLighting.Core.Protocol;
 
 namespace SequencerLighting.App;
 
-/// <summary>The lighting panel. Every change is applied to the keyboard straight away.</summary>
+/// <summary>The panel: lighting (applied to the keyboard straight away) and special-key bindings.</summary>
 internal sealed class MainForm : Form
 {
     private readonly LightingService _service;
@@ -44,13 +44,14 @@ internal sealed class MainForm : Form
     public MainForm(LightingService service)
     {
         _service = service;
+
         Text = "Sequencer Lighting";
         Icon = UiTheme.CreateIcon();
         BackColor = UiTheme.Background;
         ForeColor = UiTheme.Text;
         Font = UiTheme.Body;
-        ClientSize = new Size(940, 640);
-        MinimumSize = new Size(900, 600);
+        ClientSize = Dpi.Px(940, 640);
+        MinimumSize = Dpi.Px(900, 600);
         StartPosition = FormStartPosition.CenterScreen;
 
         _mode = new Segmented<LightingMode>(
@@ -109,7 +110,10 @@ internal sealed class MainForm : Form
         titleBox.Controls.Add(new Label { Text = "OMEN Sequencer", AutoSize = true, Font = UiTheme.Heading });
         titleBox.Controls.Add(_status);
         header.Controls.Add(titleBox, 0, 0);
-        header.Controls.Add(_mode, 1, 0);
+        var pages = new Segmented<bool>([(true, "Lighting"), (false, "Keys")], true) { Margin = Dpi.Px(0, 0, 32, 0) };
+        var right = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        right.Controls.AddRange([pages, _mode]);
+        header.Controls.Add(right, 1, 0);
 
         var body = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
         body.RowStyles.Add(new RowStyle(SizeType.Percent, 42));
@@ -132,7 +136,7 @@ internal sealed class MainForm : Form
         footer.Controls.Add(autoStart);
         footer.Controls.Add(new Label
         {
-            Text = "If OMEN Gaming Hub is running it may override these settings; quit it or stop it starting with Windows.",
+            Text = "If OMEN Gaming Hub is running it may override these settings or open itself from the OMEN key; quit it or uninstall it.",
             AutoSize = true,
             ForeColor = UiTheme.Muted,
             Font = UiTheme.Small,
@@ -140,7 +144,13 @@ internal sealed class MainForm : Form
         });
 
         var root = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 12, 16, 8) };
-        root.Controls.AddRange([body, footer, header]);
+        var keys = new KeysPanel(_service) { Visible = false };
+        pages.ValueChanged += (_, _) =>
+        {
+            body.Visible = _mode.Visible = pages.Value;
+            keys.Visible = !pages.Value;
+        };
+        root.Controls.AddRange([body, keys, footer, header]);
         Controls.Add(root);
     }
 
@@ -278,6 +288,7 @@ internal sealed class MainForm : Form
             },
             StaticKeys = new Dictionary<string, Rgb>(current.StaticKeys, StringComparer.OrdinalIgnoreCase),
             StaticFill = _fill.Value,
+            KeyBindings = new(current.KeyBindings),
         };
     }
 
@@ -374,13 +385,14 @@ internal sealed class MainForm : Form
 
     private static Control Row(string label, Control content)
     {
-        var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 2, 0, 2) };
+        var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Dpi.Px(0, 2, 0, 2) };
         row.Controls.Add(new Label
         {
             Text = label,
-            Width = 80,
+            AutoSize = true,
+            MinimumSize = new Size(Dpi.Px(80), 0),
             ForeColor = UiTheme.Muted,
-            Margin = new Padding(0, 7, 0, 0),
+            Margin = Dpi.Px(0, 6, 0, 0),
         });
         row.Controls.Add(content);
         return row;

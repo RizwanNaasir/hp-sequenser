@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using SequencerLighting.Core.Keys;
 using SequencerLighting.Core.Layout;
 using SequencerLighting.Core.Protocol;
 
@@ -23,6 +24,9 @@ public sealed class LightingProfile
     public Dictionary<string, Rgb> StaticKeys { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     public Rgb StaticFill { get; set; } = Rgb.White;
+
+    /// <summary>What P1-P5 and the OMEN key do. Every special key always has an entry.</summary>
+    public Dictionary<SpecialKey, KeyAction> KeyBindings { get; set; } = KeyAction.Defaults();
 
     /// <summary>The 144 LED colours for static mode, filler slots included.</summary>
     public Rgb[] StaticLedColors()
@@ -48,6 +52,13 @@ public sealed class LightingProfile
     {
         var p = JsonSerializer.Deserialize<LightingProfile>(json, JsonOptions) ?? new LightingProfile();
         p.StaticKeys = new Dictionary<string, Rgb>(p.StaticKeys, StringComparer.OrdinalIgnoreCase);
+        var bindings = KeyAction.Defaults();
+        foreach (var (key, action) in p.KeyBindings ?? [])
+        {
+            bindings[key] = action;
+        }
+
+        p.KeyBindings = bindings;
         return p;
     }
 

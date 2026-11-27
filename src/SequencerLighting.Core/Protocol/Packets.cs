@@ -13,6 +13,8 @@ public static class Packets
     private const byte CmdGreen = 0x06;
     private const byte CmdBlue = 0x07;
     private const byte CmdPower = 0x09;
+    private const byte CmdClearEvent = 0x01;
+    private const byte CmdQuery = 0x80;
 
     public static byte[] LightingOn()
     {
@@ -50,6 +52,20 @@ public static class Packets
 
         return p;
     }
+
+    /// <summary>Asks the keyboard for state. Index 1 = device info (byte 11 is the effect), 4 = last special-key code.</summary>
+    public static byte[] Query(byte index) => Header(CmdQuery, index, 0);
+
+    /// <summary>Clears the special-key (F24) event so the keyboard can report the next one.</summary>
+    public static byte[] ClearKeyEvent()
+    {
+        var p = Header(CmdClearEvent, QueryKeyEvent, 1);
+        p[4] = 0xFF;
+        return p;
+    }
+
+    public const byte QueryDeviceInfo = 1;
+    public const byte QueryKeyEvent = 4;
 
     /// <summary>The nine per-key colour packets (red, green, blue x three pages) for 144 LED slots.</summary>
     public static IReadOnlyList<byte[]> StaticColors(IReadOnlyList<Rgb> leds)

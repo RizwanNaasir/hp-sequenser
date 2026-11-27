@@ -1,7 +1,7 @@
 # Sequencer Lighting
 
-A small tray app that controls the RGB lighting of the HP OMEN Sequencer keyboard, without
-OMEN Gaming Hub.
+A small tray app that controls the RGB lighting and the programmable keys (P1-P5, OMEN key) of
+the HP OMEN Sequencer keyboard, without OMEN Gaming Hub.
 
 It talks to the keyboard directly over USB (HID, VID `03F0` / PID `1F41`, interface `mi_02`).
 No background service and no web view. Settings are saved to
@@ -16,7 +16,21 @@ the PC wakes from sleep.
 - **Static**: paint keys by clicking or dragging, fill all keys, and the WASD / FPS / MOBA / MMO /
   P1-P5 presets
 - **Off**
+- **Keys**: choose what P1-P5 and the OMEN key do: nothing, a shortcut (e.g. `Home`,
+  `Ctrl+Shift+Esc`), typed text, or open a program/file/URL. The OMEN key acts as **Home** by
+  default. The keyboard sends F24 for these keys; the app reads which key it was and performs the
+  action, so this works while the app is running in the tray.
 - Tray menu: open panel, lighting on/off, re-apply, exit. Optional start with Windows.
+
+## Install
+
+```powershell
+.\scripts\install.ps1
+```
+
+Builds a release copy into `%LOCALAPPDATA%\Programs\SequencerLighting`, sets it to start with
+Windows, and starts it in the tray. Run it again to update; add `-NoAutoStart` to skip starting
+with Windows. Startup, exits and crashes are logged to `%APPDATA%\SequencerLighting\app.log`.
 
 ## Build and run
 

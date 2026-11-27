@@ -7,6 +7,7 @@ internal sealed class TrayContext : ApplicationContext
 {
     private readonly LightingService _service;
     private readonly NotifyIcon _tray;
+    private readonly SpecialKeyService _keys;
     private MainForm? _form;
 
     public TrayContext(bool startHidden)
@@ -14,7 +15,7 @@ internal sealed class TrayContext : ApplicationContext
         _service = new LightingService(ProfileStore.Load());
 
         var menu = new ContextMenuStrip();
-        menu.Items.Add("Open lighting panel", null, (_, _) => ShowPanel());
+        menu.Items.Add("Open panel", null, (_, _) => ShowPanel());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Lighting on", null, (_, _) => SetMode(_service.Profile.Mode == LightingMode.Off ? LightingMode.Effect : _service.Profile.Mode));
         menu.Items.Add("Lighting off", null, (_, _) => SetMode(LightingMode.Off));
@@ -49,6 +50,20 @@ internal sealed class TrayContext : ApplicationContext
             }
         }, null);
 
+        _keys = new SpecialKeyService(_service);
+        _keys.Problem += (_, message) => ui.Post(_ =>
+            _tray.ShowBalloonTip(5000, "Sequencer keys", message, ToolTipIcon.Warning), null);
+
+        var showRequests = new Thread(() =>
+        {
+            using var signal = new EventWaitHandle(false, EventResetMode.AutoReset, Program.ShowPanelEventName);
+            while (signal.WaitOne())
+            {
+                ui.Post(_ => ShowPanel(), null);
+            }
+        }) { IsBackground = true, Name = "Show panel requests" };
+        showRequests.Start();
+
         if (!startHidden)
         {
             ShowPanel();
@@ -57,6 +72,7 @@ internal sealed class TrayContext : ApplicationContext
 
     protected override void ExitThreadCore()
     {
+        _keys.Dispose();
         _tray.Visible = false;
         _tray.Dispose();
         _form?.Dispose();

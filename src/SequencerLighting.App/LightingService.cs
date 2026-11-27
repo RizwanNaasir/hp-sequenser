@@ -1,6 +1,7 @@
 using Microsoft.Win32;
 using SequencerLighting.Core;
 using SequencerLighting.Core.Device;
+using SequencerLighting.Core.Keys;
 using SequencerLighting.Core.Protocol;
 
 namespace SequencerLighting.App;
@@ -55,6 +56,25 @@ internal sealed class LightingService : IDisposable
     }
 
     public void Reapply() => Queue(Profile);
+
+    /// <summary>Saves new key bindings. They take effect on the next key press; lighting is not re-sent.</summary>
+    public void SaveBindings(Dictionary<SpecialKey, KeyAction> bindings)
+    {
+        var p = LightingProfile.FromJson(Profile.ToJson());
+        p.KeyBindings = new Dictionary<SpecialKey, KeyAction>(bindings);
+        Profile = p;
+        ProfileStore.Save(p);
+    }
+
+    /// <summary>Asks the keyboard which special key (P1-P5, OMEN) sent the last F24.</summary>
+    public SpecialKey? ReadSpecialKey()
+    {
+        var reply = EnsureConnected(applyOnConnect: false)?.Query(Packets.QueryKeyEvent);
+        return reply is null ? null : SpecialKeys.FromQueryReply(reply);
+    }
+
+    /// <summary>Lets the keyboard report the next special key.</summary>
+    public void ClearSpecialKey() => EnsureConnected(applyOnConnect: false)?.Send(Packets.ClearKeyEvent());
 
     public void Dispose()
     {
