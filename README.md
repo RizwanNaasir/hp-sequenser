@@ -22,7 +22,15 @@ the PC wakes from sleep.
   action, so this works while the app is running in the tray.
 - Tray menu: open panel, lighting on/off, re-apply, exit. Optional start with Windows.
 
-## Install
+## Download
+
+Grab `SequencerLighting.exe` from the
+[latest release](https://github.com/RizwanNaasir/hp-sequenser/releases/latest) and run it. It's a
+single self-contained file for 64-bit Windows 10/11; nothing else needs installing. It starts in
+the tray; tick "Start with Windows" in the panel to keep it running. Quit OMEN Gaming Hub (or
+uninstall it) so the two don't fight over the keyboard.
+
+## Install from source
 
 ```powershell
 .\scripts\install.ps1
